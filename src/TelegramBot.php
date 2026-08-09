@@ -1,11 +1,11 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram;
+namespace OzkanOzcan\LaravelTelegram;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramApiException;
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramChannelException;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramApiException;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramChannelException;
 
 class TelegramBot
 {

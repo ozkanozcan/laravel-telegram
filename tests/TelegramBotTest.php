@@ -1,12 +1,12 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram\Tests;
+namespace OzkanOzcan\LaravelTelegram\Tests;
 
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramApiException;
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramChannelException;
-use OzcanTeknoloji\LaravelTelegram\TelegramBot;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
-use OzcanTeknoloji\LaravelTelegram\TelegramServiceProvider;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramApiException;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramChannelException;
+use OzkanOzcan\LaravelTelegram\TelegramBot;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramServiceProvider;
 use Orchestra\Testbench\TestCase;
 
 class TelegramBotTest extends TestCase

@@ -1,6 +1,6 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram;
+namespace OzkanOzcan\LaravelTelegram;
 
 use Illuminate\Support\ServiceProvider;
 

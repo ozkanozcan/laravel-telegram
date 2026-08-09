@@ -1,8 +1,8 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram\Tests;
+namespace OzkanOzcan\LaravelTelegram\Tests;
 
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 use PHPUnit\Framework\TestCase;
 
 class TelegramMessageTest extends TestCase

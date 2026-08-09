@@ -1,8 +1,8 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram;
+namespace OzkanOzcan\LaravelTelegram;
 
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramChannelException;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramChannelException;
 
 class TelegramChannel
 {

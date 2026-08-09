@@ -1,13 +1,13 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram\Tests;
+namespace OzkanOzcan\LaravelTelegram\Tests;
 
 use Mockery;
-use OzcanTeknoloji\LaravelTelegram\TelegramBot;
-use OzcanTeknoloji\LaravelTelegram\TelegramChannel;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
-use OzcanTeknoloji\LaravelTelegram\TelegramServiceProvider;
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramChannelException;
+use OzkanOzcan\LaravelTelegram\TelegramBot;
+use OzkanOzcan\LaravelTelegram\TelegramChannel;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramServiceProvider;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramChannelException;
 use Orchestra\Testbench\TestCase;
 
 class TelegramChannelTest extends TestCase

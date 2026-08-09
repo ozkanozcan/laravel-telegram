@@ -1,7 +1,7 @@
 # Laravel Telegram Notifier
 
 [![Tests](https://github.com/ozkanozcan/laravel-telegram/actions/workflows/tests.yml/badge.svg)](https://github.com/ozkanozcan/laravel-telegram/actions)
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/ozcanteknoloji/laravel-telegram.svg)](https://packagist.org/packages/ozcanteknoloji/laravel-telegram)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/ozkanozcan/laravel-telegram.svg)](https://packagist.org/packages/ozkanozcan/laravel-telegram)
 [![PHP Version](https://img.shields.io/badge/php-%5E8.2-blue)](https://php.net)
 [![Laravel Version](https://img.shields.io/badge/laravel-10--13-red)](https://laravel.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -49,7 +49,7 @@ Send messages, photos, and documents directly from your Laravel application via 
 Install the package via Composer:
 
 ```bash
-composer require ozcanteknoloji/laravel-telegram
+composer require ozkanozcan/laravel-telegram
 ```
 
 Laravel's auto-discovery will register the service provider and `Telegram` facade automatically.
@@ -167,8 +167,8 @@ php artisan telegram:test
 ### Send a simple message
 
 ```php
-use OzcanTeknoloji\LaravelTelegram\TelegramBot;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramBot;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 
 $bot = app(TelegramBot::class);
 
@@ -195,8 +195,8 @@ This is the recommended way to use the package in Laravel applications.
 ```php
 // app/Models/User.php
 
-use OzcanTeknoloji\LaravelTelegram\TelegramChannel;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramChannel;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 
 class User extends Authenticatable
 {
@@ -221,8 +221,8 @@ php artisan make:notification OrderShipped
 namespace App\Notifications;
 
 use Illuminate\Notifications\Notification;
-use OzcanTeknoloji\LaravelTelegram\TelegramChannel;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramChannel;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 
 class OrderShipped extends Notification
 {
@@ -266,8 +266,8 @@ Notification::send(User::all(), new OrderShipped($order));
 The `Telegram` facade is available after auto-discovery:
 
 ```php
-use OzcanTeknoloji\LaravelTelegram\TelegramFacade as Telegram;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramFacade as Telegram;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 
 // Send a message
 Telegram::sendMessage(
@@ -305,7 +305,7 @@ echo $me['username']; // yourbot
 ## TelegramMessage Reference
 
 ```php
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 
 $message = TelegramMessage::create('Your text here')
 
@@ -447,10 +447,10 @@ After publishing the config (`php artisan vendor:publish --tag=telegram-config`)
 ## Error Handling
 
 ```php
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramApiException;
-use OzcanTeknoloji\LaravelTelegram\Exceptions\TelegramChannelException;
-use OzcanTeknoloji\LaravelTelegram\TelegramFacade as Telegram;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramApiException;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramChannelException;
+use OzkanOzcan\LaravelTelegram\TelegramFacade as Telegram;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 
 try {
     Telegram::sendMessage(
@@ -489,8 +489,8 @@ vendor/bin/phpunit
 In your own application tests, you can mock `TelegramBot` to avoid real API calls:
 
 ```php
-use OzcanTeknoloji\LaravelTelegram\TelegramBot;
-use OzcanTeknoloji\LaravelTelegram\TelegramMessage;
+use OzkanOzcan\LaravelTelegram\TelegramBot;
+use OzkanOzcan\LaravelTelegram\TelegramMessage;
 
 $this->mock(TelegramBot::class)
     ->shouldReceive('sendMessage')

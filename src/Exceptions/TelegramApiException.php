@@ -1,6 +1,6 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram\Exceptions;
+namespace OzkanOzcan\LaravelTelegram\Exceptions;
 
 use RuntimeException;
 

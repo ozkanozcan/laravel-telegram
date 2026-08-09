@@ -1,6 +1,6 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram;
+namespace OzkanOzcan\LaravelTelegram;
 
 use Illuminate\Support\Facades\Facade;
 
@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static array getMe()
  * @method static array request(string $method, array $params)
  *
- * @see \OzcanTeknoloji\LaravelTelegram\TelegramBot
+ * @see \OzkanOzcan\LaravelTelegram\TelegramBot
  */
 class TelegramFacade extends Facade
 {

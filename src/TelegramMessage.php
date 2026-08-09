@@ -1,6 +1,6 @@
 <?php
 
-namespace OzcanTeknoloji\LaravelTelegram;
+namespace OzkanOzcan\LaravelTelegram;
 
 /**
  * Fluent builder for a Telegram sendMessage payload.

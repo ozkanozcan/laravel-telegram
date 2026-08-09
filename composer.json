@@ -1,6 +1,6 @@
 {
-    "name": "ozcanteknoloji/laravel-telegram",
-    "description": "Laravel 13 uyumlu Telegram Bot bildirim kanalı paketi",
+    "name": "ozkanozcan/laravel-telegram",
+    "description": "Laravel 10-13 Telegram Bot notification channel package",
     "keywords": ["laravel", "telegram", "notification", "bot", "channel"],
     "homepage": "https://github.com/ozkanozcan/laravel-telegram",
     "license": "MIT",
@@ -25,21 +25,21 @@
     },
     "autoload": {
         "psr-4": {
-            "OzcanTeknoloji\\LaravelTelegram\\": "src/"
+            "OzkanOzcan\\LaravelTelegram\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "OzcanTeknoloji\\LaravelTelegram\\Tests\\": "tests/"
+            "OzkanOzcan\\LaravelTelegram\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "OzcanTeknoloji\\LaravelTelegram\\TelegramServiceProvider"
+                "OzkanOzcan\\LaravelTelegram\\TelegramServiceProvider"
             ],
             "aliases": {
-                "Telegram": "OzcanTeknoloji\\LaravelTelegram\\TelegramFacade"
+                "Telegram": "OzkanOzcan\\LaravelTelegram\\TelegramFacade"
             }
         }
     },
