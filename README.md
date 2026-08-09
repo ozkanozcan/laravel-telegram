@@ -1,6 +1,6 @@
 # Laravel Telegram Notifier
 
-[![Tests](https://github.com/ozkanozcan/laravel-telegram/actions/workflows/tests.yml/badge.svg)](https://github.com/ozkanozcan/laravel-telegram/actions)
+[![Tests](https://github.com/ozkanozcan/laravel-telegram/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ozkanozcan/laravel-telegram/actions)
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/ozkanozcan/laravel-telegram.svg)](https://packagist.org/packages/ozkanozcan/laravel-telegram)
 [![PHP Version](https://img.shields.io/badge/php-%5E8.2-blue)](https://php.net)
 [![Laravel Version](https://img.shields.io/badge/laravel-10--13-red)](https://laravel.com)
