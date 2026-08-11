@@ -132,10 +132,9 @@ class TelegramBot
      */
     public function request(string $method, array $params): array
     {
-        $url     = "{$this->apiUrl}{$this->token}/{$method}";
-        $attempt = 0;
+        $url = "{$this->apiUrl}/{$this->token}/{$method}";
 
-        do {
+        for ($attempt = 0; $attempt <= $this->retryTimes; $attempt++) {
             $http = Http::timeout($this->timeout)
                 ->connectTimeout($this->connectTimeout);
 
@@ -153,17 +152,16 @@ class TelegramBot
             $errorCode   = (int) ($body['error_code'] ?? $response->status());
             $description = (string) ($body['description'] ?? 'Unknown Telegram API error');
 
-            // Retry on rate limit (HTTP 429)
+            // Retry on rate limit (HTTP 429) unless we've exhausted attempts
             if ($errorCode === 429 && $attempt < $this->retryTimes) {
                 $retryAfter = (int) ($body['parameters']['retry_after'] ?? ($this->retrySleepMs / 1000));
                 usleep($retryAfter * 1_000_000);
-                $attempt++;
 
                 continue;
             }
 
             throw new TelegramApiException($description, $errorCode);
-        } while ($attempt <= $this->retryTimes);
+        }
 
         throw new TelegramApiException('Max retry attempts reached.', 429);
     }

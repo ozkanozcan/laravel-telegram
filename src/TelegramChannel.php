@@ -19,6 +19,10 @@ class TelegramChannel
      */
     public function send(mixed $notifiable, mixed $notification): ?array
     {
+        if (! method_exists($notification, 'toTelegram')) {
+            throw TelegramChannelException::invalidNotifiable(get_class($notification));
+        }
+
         /** @var TelegramMessage $message */
         $message = $notification->toTelegram($notifiable);
 
