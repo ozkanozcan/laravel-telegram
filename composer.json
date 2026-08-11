@@ -1,6 +1,6 @@
 {
     "name": "ozkanozcan/laravel-telegram",
-    "description": "Laravel 10-13 Telegram Bot notification channel package",
+    "description": "Laravel 11-13 Telegram Bot notification channel package",
     "keywords": ["laravel", "telegram", "notification", "bot", "channel"],
     "homepage": "https://github.com/ozkanozcan/laravel-telegram",
     "license": "MIT",
@@ -14,14 +14,14 @@
     ],
     "require": {
         "php": "^8.2",
-        "illuminate/notifications": "^10.0|^11.0|^12.0|^13.0",
-        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
-        "illuminate/http": "^10.0|^11.0|^12.0|^13.0"
+        "illuminate/notifications": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^8.0|^9.0|^10.0",
-        "phpunit/phpunit": "^10.0|^11.0|^12.0",
-        "mockery/mockery": "^1.6"
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^10.0|^11.0|^12.0"
     },
     "autoload": {
         "psr-4": {
@@ -51,6 +51,11 @@
         "sort-packages": true,
         "allow-plugins": {
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "block": false
+            }
         }
     },
     "minimum-stability": "stable",

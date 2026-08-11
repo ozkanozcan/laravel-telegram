@@ -5,7 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.2] — 2026-08-11
+## [1.0.3] — 2026-08-11
+
+### Fixed
+- CI pipeline failing due to Composer 2.10 blocking `laravel/framework` versions with security advisories. Added `config.policy.advisories.block: false` to `composer.json` so the package's own CI can resolve all supported Laravel versions without being blocked by advisories that are irrelevant to a test-only context.
+- CI matrix rewritten to use `include` with explicit `laravel` + `testbench` version pairs, preventing `orchestra/testbench` version conflicts between Laravel 11/12/13.
+- Dropped **Laravel 10** support (EOL, all versions blocked by multiple CVEs). Supported range is now Laravel 11–13.
+
+### Changed
+- `composer.json` — updated `require` to `^11.0|^12.0|^13.0` (dropped `^10.0`).
+- `composer.json` — updated `require-dev` testbench to `^9.0|^10.0|^11.0` (dropped `^8.0`).
+- `composer.json` description updated to "Laravel 11-13".
+
+
 
 ### Fixed
 - `TelegramBot::request()` — replaced `do-while` loop with a `for` loop to fix an off-by-one error where rate-limit retries could execute one extra attempt beyond `retry.times`.
