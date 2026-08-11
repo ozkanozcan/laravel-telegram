@@ -3,10 +3,10 @@
 [![Tests](https://github.com/ozkanozcan/laravel-telegram/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ozkanozcan/laravel-telegram/actions)
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/ozkanozcan/laravel-telegram.svg)](https://packagist.org/packages/ozkanozcan/laravel-telegram)
 [![PHP Version](https://img.shields.io/badge/php-%5E8.2-blue)](https://php.net)
-[![Laravel Version](https://img.shields.io/badge/laravel-10--13-red)](https://laravel.com)
+[![Laravel Version](https://img.shields.io/badge/laravel-11--13-red)](https://laravel.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A clean, zero-dependency Telegram Bot notification channel for **Laravel 10, 11, 12, and 13**.  
+A clean, zero-dependency Telegram Bot notification channel for **Laravel 11, 12, and 13**.  
 Send messages, photos, and documents directly from your Laravel application via the [Telegram Bot API](https://core.telegram.org/bots/api).
 
 ---
@@ -40,7 +40,7 @@ Send messages, photos, and documents directly from your Laravel application via 
 | Dependency | Version |
 |---|---|
 | PHP | ^8.2 |
-| Laravel | 10.x / 11.x / 12.x / 13.x |
+| Laravel | 11.x / 12.x / 13.x |
 
 ---
 
