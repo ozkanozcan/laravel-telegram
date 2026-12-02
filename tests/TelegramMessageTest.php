@@ -111,4 +111,14 @@ class TelegramMessageTest extends TestCase
 
         $this->assertSame('Test content', $msg->getText());
     }
+
+    public function test_flags_are_omitted_when_unset_and_explicit_false_is_kept(): void
+    {
+        $this->assertArrayNotHasKey('disable_web_page_preview', TelegramMessage::create('x')->toArray());
+        $this->assertArrayNotHasKey('disable_notification', TelegramMessage::create('x')->toArray());
+
+        $payload = TelegramMessage::create('x')->disablePreview(false)->silent(false)->toArray();
+        $this->assertFalse($payload['disable_web_page_preview']);
+        $this->assertFalse($payload['disable_notification']);
+    }
 }

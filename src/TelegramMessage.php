@@ -19,11 +19,11 @@ class TelegramMessage
     /** @var string|null HTML | Markdown | MarkdownV2 */
     protected ?string $parseMode = null;
 
-    /** @var bool */
-    protected bool $disableWebPagePreview = false;
+    /** @var bool|null null = not set (config default applies) */
+    protected ?bool $disableWebPagePreview = null;
 
-    /** @var bool */
-    protected bool $disableNotification = false;
+    /** @var bool|null null = not set (config default applies) */
+    protected ?bool $disableNotification = null;
 
     /** @var string|int|null */
     protected string|int|null $chatId = null;
@@ -178,12 +178,12 @@ class TelegramMessage
             $payload['parse_mode'] = $this->parseMode;
         }
 
-        if ($this->disableWebPagePreview) {
-            $payload['disable_web_page_preview'] = true;
+        if ($this->disableWebPagePreview !== null) {
+            $payload['disable_web_page_preview'] = $this->disableWebPagePreview;
         }
 
-        if ($this->disableNotification) {
-            $payload['disable_notification'] = true;
+        if ($this->disableNotification !== null) {
+            $payload['disable_notification'] = $this->disableNotification;
         }
 
         if (! empty($this->inlineKeyboard)) {

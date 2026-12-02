@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-02
+
+### Fixed
+- Request URL was built as `.../bot/<token>/<method>` with the default `api_url`, which Telegram answers with 404. It is now always `<server>/bot<TOKEN>/<method>`. `api_url` accepts `https://api.telegram.org`, `https://api.telegram.org/`, the legacy `https://api.telegram.org/bot` and custom Bot API servers. The config default is now `https://api.telegram.org`.
+- The missing-token check now applies to every API method (`sendPhoto`, `sendDocument`, `getMe`, `request()`), throwing `TelegramChannelException` before any HTTP call.
+- Explicit `false` for `disablePreview()` / `silent()` now overrides a `true` config default (message flags are tri-state: unset, true, false).
+- The bot token is redacted from exception messages; transport errors are rethrown as `TelegramApiException` (code 0) without chaining the original exception.
+
 ## [1.0.3] — 2026-08-11
 
 ### Fixed

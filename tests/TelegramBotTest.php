@@ -2,6 +2,9 @@
 
 namespace OzkanOzcan\LaravelTelegram\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
 use OzkanOzcan\LaravelTelegram\Exceptions\TelegramApiException;
 use OzkanOzcan\LaravelTelegram\Exceptions\TelegramChannelException;
 use OzkanOzcan\LaravelTelegram\TelegramBot;
@@ -78,5 +81,115 @@ class TelegramBotTest extends TestCase
         $bot2 = $this->app->make(TelegramBot::class);
 
         $this->assertSame($bot1, $bot2);
+    }
+
+    public static function apiUrlProvider(): array
+    {
+        return [
+            'root'            => ['https://api.telegram.org'],
+            'root slash'      => ['https://api.telegram.org/'],
+            'legacy /bot'     => ['https://api.telegram.org/bot'],
+            'legacy /bot/'    => ['https://api.telegram.org/bot/'],
+            'default (empty)' => [''],
+        ];
+    }
+
+    #[DataProvider('apiUrlProvider')]
+    public function test_request_url_is_exact_for_all_api_url_forms(string $apiUrl): void
+    {
+        Http::fake(['*' => Http::response(['ok' => true, 'result' => ['id' => 1]])]);
+
+        $bot = new TelegramBot(['token' => '123:ABC', 'api_url' => $apiUrl, 'retry' => ['times' => 0]]);
+        $bot->getMe();
+
+        Http::assertSent(fn ($r) => $r->url() === 'https://api.telegram.org/bot123:ABC/getMe');
+    }
+
+    public function test_custom_api_server_url(): void
+    {
+        Http::fake(['*' => Http::response(['ok' => true, 'result' => []])]);
+
+        $bot = new TelegramBot(['token' => '123:ABC', 'api_url' => 'http://localhost:8081/']);
+        $bot->sendMessage(1, 'hi');
+
+        Http::assertSent(fn ($r) => $r->url() === 'http://localhost:8081/bot123:ABC/sendMessage');
+    }
+
+    public static function methodProvider(): array
+    {
+        return [
+            'sendMessage'  => [fn (TelegramBot $b) => $b->sendMessage(1, 'x')],
+            'sendPhoto'    => [fn (TelegramBot $b) => $b->sendPhoto(1, 'p')],
+            'sendDocument' => [fn (TelegramBot $b) => $b->sendDocument(1, 'd')],
+            'getMe'        => [fn (TelegramBot $b) => $b->getMe()],
+            'request'      => [fn (TelegramBot $b) => $b->request('anything', [])],
+        ];
+    }
+
+    #[DataProvider('methodProvider')]
+    public function test_empty_token_fails_for_every_method_without_http_call(\Closure $call): void
+    {
+        Http::fake();
+
+        try {
+            $call(new TelegramBot(['token' => '']));
+            $this->fail('Expected TelegramChannelException');
+        } catch (TelegramChannelException $e) {
+            $this->assertStringContainsString('TELEGRAM_BOT_TOKEN', $e->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function test_explicit_false_overrides_true_config_defaults(): void
+    {
+        config(['telegram.disable_web_page_preview' => true, 'telegram.disable_notification' => true]);
+        Http::fake(['*' => Http::response(['ok' => true, 'result' => []])]);
+
+        $bot = new TelegramBot(['token' => 't']);
+        $bot->sendMessage(1, TelegramMessage::create('x')->disablePreview(false)->silent(false));
+
+        Http::assertSent(fn ($r) => $r['disable_web_page_preview'] === false && $r['disable_notification'] === false);
+    }
+
+    public function test_config_defaults_apply_when_message_does_not_set_flags(): void
+    {
+        config(['telegram.disable_web_page_preview' => true, 'telegram.disable_notification' => true]);
+        Http::fake(['*' => Http::response(['ok' => true, 'result' => []])]);
+
+        $bot = new TelegramBot(['token' => 't']);
+        $bot->sendMessage(1, TelegramMessage::create('x'));
+
+        Http::assertSent(fn ($r) => $r['disable_web_page_preview'] === true && $r['disable_notification'] === true);
+    }
+
+    public function test_token_is_redacted_from_transport_errors(): void
+    {
+        Http::fake(function ($request) {
+            throw new ConnectionException('cURL error 6: Could not resolve host for ' . $request->url());
+        });
+
+        $bot = new TelegramBot(['token' => '123:SECRET']);
+
+        try {
+            $bot->getMe();
+            $this->fail('Expected TelegramApiException');
+        } catch (TelegramApiException $e) {
+            $this->assertStringNotContainsString('SECRET', $e->getMessage());
+            $this->assertStringContainsString('[REDACTED]', $e->getMessage());
+            $this->assertNull($e->getPrevious());
+        }
+    }
+
+    public function test_token_is_redacted_from_api_error_description(): void
+    {
+        Http::fake(['*' => Http::response(['ok' => false, 'error_code' => 404, 'description' => 'Not Found: /bot123:SECRET/getMe'], 404)]);
+
+        try {
+            (new TelegramBot(['token' => '123:SECRET']))->getMe();
+            $this->fail('Expected TelegramApiException');
+        } catch (TelegramApiException $e) {
+            $this->assertStringNotContainsString('SECRET', $e->getMessage());
+        }
     }
 }

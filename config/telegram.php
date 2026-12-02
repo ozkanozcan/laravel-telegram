@@ -61,11 +61,13 @@ return [
     | Telegram API Base URL
     |--------------------------------------------------------------------------
     |
-    | Usually you don't need to change this.
-    | You can override it if you're using a proxy or mirror.
+    | Server root only, e.g. "https://api.telegram.org" (the default). The
+    | package appends "/bot<TOKEN>/<method>" itself. For a self-hosted Bot API
+    | server use e.g. "http://localhost:8081". A trailing slash or a trailing
+    | "/bot" (legacy value) is accepted and normalized. Set via TELEGRAM_API_URL.
     |
     */
-    'api_url' => env('TELEGRAM_API_URL', 'https://api.telegram.org/bot'),
+    'api_url' => env('TELEGRAM_API_URL', 'https://api.telegram.org'),
 
     /*
     |--------------------------------------------------------------------------
