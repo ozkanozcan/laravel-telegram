@@ -28,13 +28,45 @@ class TelegramBot
     public function __construct(array $config = [])
     {
         $this->token          = $config['token'] ?? '';
-        $this->apiUrl         = rtrim($config['api_url'] ?? 'https://api.telegram.org/bot', '/');
+        $this->apiUrl         = self::normalizeApiUrl((string) ($config['api_url'] ?? ''));
         $this->timeout        = (int) ($config['timeout'] ?? 30);
         $this->connectTimeout = (int) ($config['connect_timeout'] ?? 10);
         $this->retryTimes     = (int) ($config['retry']['times'] ?? 3);
         $this->retrySleepMs   = (int) ($config['retry']['sleep_ms'] ?? 1000);
         $this->proxy          = $config['proxy'] ?? null;
         $this->logging        = (bool) ($config['logging'] ?? false);
+    }
+
+    /**
+     * Normalize the configured base URL to the server root (no trailing slash,
+     * no trailing "/bot"), so that both "https://api.telegram.org" and the legacy
+     * "https://api.telegram.org/bot" produce ".../bot<TOKEN>/<method>".
+     */
+    protected static function normalizeApiUrl(string $url): string
+    {
+        $url = rtrim(trim($url), '/');
+
+        if ($url === '') {
+            return 'https://api.telegram.org';
+        }
+
+        if (str_ends_with($url, '/bot')) {
+            $url = rtrim(substr($url, 0, -4), '/');
+        }
+
+        return $url;
+    }
+
+    /**
+     * Remove the bot token from any string (error messages, URLs).
+     */
+    protected function redact(string $text): string
+    {
+        if ($this->token === '') {
+            return $text;
+        }
+
+        return str_replace([$this->token, rawurlencode($this->token)], '[REDACTED]', $text);
     }
 
     /**
@@ -49,9 +81,7 @@ class TelegramBot
      */
     public function sendMessage(string|int $chatId, string|TelegramMessage $message): array
     {
-        if (empty($this->token)) {
-            throw TelegramChannelException::missingToken();
-        }
+        $this->ensureToken();
 
         $payload = $message instanceof TelegramMessage
             ? $message->toArray()
@@ -67,11 +97,12 @@ class TelegramBot
             }
         }
 
-        if (! isset($payload['disable_web_page_preview']) && config('telegram.disable_web_page_preview')) {
+        // An explicit value on the message (including false) always wins over config
+        if (! array_key_exists('disable_web_page_preview', $payload) && config('telegram.disable_web_page_preview')) {
             $payload['disable_web_page_preview'] = true;
         }
 
-        if (! isset($payload['disable_notification']) && config('telegram.disable_notification')) {
+        if (! array_key_exists('disable_notification', $payload) && config('telegram.disable_notification')) {
             $payload['disable_notification'] = true;
         }
 
@@ -132,7 +163,9 @@ class TelegramBot
      */
     public function request(string $method, array $params): array
     {
-        $url = "{$this->apiUrl}/{$this->token}/{$method}";
+        $this->ensureToken();
+
+        $url = "{$this->apiUrl}/bot{$this->token}/{$method}";
 
         for ($attempt = 0; $attempt <= $this->retryTimes; $attempt++) {
             $http = Http::timeout($this->timeout)
@@ -142,7 +175,13 @@ class TelegramBot
                 $http = $http->withOptions(['proxy' => $this->proxy]);
             }
 
-            $response = $http->post($url, $params);
+            try {
+                $response = $http->post($url, $params);
+            } catch (\Throwable $e) {
+                // Transport errors can embed the request URL (and thus the token).
+                // Do not chain the original exception for the same reason.
+                throw new TelegramApiException($this->redact($e->getMessage()), 0);
+            }
             $body     = $response->json();
 
             if ($response->successful() && ($body['ok'] ?? false)) {
@@ -150,7 +189,7 @@ class TelegramBot
             }
 
             $errorCode   = (int) ($body['error_code'] ?? $response->status());
-            $description = (string) ($body['description'] ?? 'Unknown Telegram API error');
+            $description = $this->redact((string) ($body['description'] ?? 'Unknown Telegram API error'));
 
             // Retry on rate limit (HTTP 429) unless we've exhausted attempts
             if ($errorCode === 429 && $attempt < $this->retryTimes) {
@@ -164,5 +203,12 @@ class TelegramBot
         }
 
         throw new TelegramApiException('Max retry attempts reached.', 429);
+    }
+
+    protected function ensureToken(): void
+    {
+        if ($this->token === '') {
+            throw TelegramChannelException::missingToken();
+        }
     }
 }
