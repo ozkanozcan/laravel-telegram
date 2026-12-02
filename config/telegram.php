@@ -121,4 +121,20 @@ return [
     |
     */
     'logging' => env('TELEGRAM_LOGGING', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Webhook
+    |--------------------------------------------------------------------------
+    |
+    | "secret" is the secret token given to setWebhook and checked on every
+    | incoming update (X-Telegram-Bot-Api-Secret-Token header). 1 to 256
+    | characters of A-Z a-z 0-9 _ -. Required to serve the webhook: requests
+    | are never accepted without it. Generate one with e.g. `openssl rand -hex 32`
+    | and set TELEGRAM_WEBHOOK_SECRET.
+    |
+    */
+    'webhook' => [
+        'secret' => env('TELEGRAM_WEBHOOK_SECRET', ''),
+    ],
 ];

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use OzkanOzcan\LaravelTelegram\Exceptions\TelegramApiException;
 use OzkanOzcan\LaravelTelegram\Exceptions\TelegramChannelException;
+use OzkanOzcan\LaravelTelegram\Exceptions\TelegramWebhookException;
 
 class TelegramBot
 {
@@ -25,6 +26,8 @@ class TelegramBot
 
     protected bool $logging;
 
+    protected string $webhookSecret;
+
     public function __construct(array $config = [])
     {
         $this->token          = $config['token'] ?? '';
@@ -35,6 +38,7 @@ class TelegramBot
         $this->retrySleepMs   = (int) ($config['retry']['sleep_ms'] ?? 1000);
         $this->proxy          = $config['proxy'] ?? null;
         $this->logging        = (bool) ($config['logging'] ?? false);
+        $this->webhookSecret  = (string) ($config['webhook']['secret'] ?? '');
     }
 
     /**
@@ -150,6 +154,142 @@ class TelegramBot
     public function getMe(): array
     {
         return $this->request('getMe', []);
+    }
+
+    /**
+     * Tell Telegram to post updates to the given HTTPS URL (setWebhook).
+     *
+     * A null $secretToken falls back to the configured "webhook.secret"; an
+     * empty secret is omitted from the request. Telegram sends the secret back
+     * in the X-Telegram-Bot-Api-Secret-Token header of every update.
+     *
+     * @param  string  $url  HTTPS endpoint Telegram posts updates to
+     * @param  string|null  $secretToken  1 to 256 characters of A-Z a-z 0-9 _ -
+     * @param  array<int, string>  $allowedUpdates  Update types to receive, e.g. ["message", "callback_query"]
+     * @param  int|null  $maxConnections  Maximum simultaneous connections, 1 to 100
+     * @param  bool  $dropPendingUpdates  Discard the updates queued so far
+     * @param  string|null  $ipAddress  Fixed IP for Telegram to use instead of resolving the host
+     *
+     * @throws TelegramChannelException
+     * @throws TelegramWebhookException
+     * @throws TelegramApiException
+     */
+    public function setWebhook(
+        string $url,
+        ?string $secretToken = null,
+        array $allowedUpdates = [],
+        ?int $maxConnections = null,
+        bool $dropPendingUpdates = false,
+        ?string $ipAddress = null
+    ): bool {
+        $this->ensureToken();
+
+        if (trim($url) === '') {
+            throw TelegramWebhookException::missingUrl();
+        }
+
+        $secret = $secretToken ?? $this->webhookSecret;
+
+        if ($secret !== '' && ! preg_match('/\A[A-Za-z0-9_-]{1,256}\z/', $secret)) {
+            throw TelegramWebhookException::invalidSecret();
+        }
+
+        $payload = ['url' => $url];
+
+        if ($secret !== '') {
+            $payload['secret_token'] = $secret;
+        }
+
+        if ($allowedUpdates !== []) {
+            $payload['allowed_updates'] = array_values($allowedUpdates);
+        }
+
+        if ($maxConnections !== null) {
+            $payload['max_connections'] = $maxConnections;
+        }
+
+        if ($dropPendingUpdates) {
+            $payload['drop_pending_updates'] = true;
+        }
+
+        if ($ipAddress !== null && $ipAddress !== '') {
+            $payload['ip_address'] = $ipAddress;
+        }
+
+        $this->request('setWebhook', $payload);
+
+        return true;
+    }
+
+    /**
+     * Remove the webhook (deleteWebhook), for example to go back to long polling.
+     *
+     * @throws TelegramApiException
+     */
+    public function deleteWebhook(bool $dropPendingUpdates = false): bool
+    {
+        $this->request('deleteWebhook', ['drop_pending_updates' => $dropPendingUpdates]);
+
+        return true;
+    }
+
+    /**
+     * Get the current webhook status (getWebhookInfo).
+     *
+     * @return array<string, mixed>
+     *
+     * @throws TelegramApiException
+     */
+    public function getWebhookInfo(): array
+    {
+        return $this->request('getWebhookInfo', []);
+    }
+
+    /**
+     * Answer the press of an inline callback button (answerCallbackQuery).
+     * Telegram shows a spinner on the button until it is answered.
+     *
+     * @param  string  $callbackQueryId  The id of the CallbackQuery being answered
+     * @param  string|null  $text  Optional notification, up to 200 characters
+     * @param  bool  $showAlert  Show $text as an alert dialog instead of a toast
+     * @param  string|null  $url  Optional URL the client opens
+     * @param  int|null  $cacheTime  Seconds the client may cache the answer
+     *
+     * @throws TelegramWebhookException
+     * @throws TelegramApiException
+     */
+    public function answerCallbackQuery(
+        string $callbackQueryId,
+        ?string $text = null,
+        bool $showAlert = false,
+        ?string $url = null,
+        ?int $cacheTime = null
+    ): bool {
+        if (trim($callbackQueryId) === '') {
+            throw TelegramWebhookException::missingCallbackId();
+        }
+
+        $payload = ['callback_query_id' => $callbackQueryId];
+
+        if ($text !== null) {
+            $payload['text'] = $text;
+        }
+
+        if ($showAlert) {
+            $payload['show_alert'] = true;
+        }
+
+        if ($url !== null) {
+            $payload['url'] = $url;
+        }
+
+        if ($cacheTime !== null) {
+            $payload['cache_time'] = $cacheTime;
+        }
+
+        $this->request('answerCallbackQuery', $payload);
+
+        return true;
     }
 
     /**

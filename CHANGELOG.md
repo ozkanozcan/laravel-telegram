@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+- Webhook support. `Route::telegramWebhook($uri = 'telegram/webhook')` registers a `POST` route named `telegram.webhook` (CSRF excluded, secret token verified). The package never registers a route by itself.
+- `TelegramBot::setWebhook()`, `deleteWebhook()`, `getWebhookInfo()` and `answerCallbackQuery()`, also on the facade. `setWebhook()` falls back to the configured secret and validates the URL and the secret token (1 to 256 characters of `A-Z a-z 0-9 _ -`) before any request.
+- `webhook.secret` config key (`TELEGRAM_WEBHOOK_SECRET`). The webhook refuses every request with `500` while it is empty: updates are never accepted unverified.
+- `VerifyTelegramWebhook` middleware and `WebhookVerifier::verify()` (constant-time check of the `X-Telegram-Bot-Api-Secret-Token` header).
+- `TelegramUpdateReceived` event, dispatched by the webhook controller for every valid update. Bodies over 1 MiB get `413`, invalid updates `400`; a listener exception becomes `500` so Telegram redelivers.
+- Typed update objects in `OzkanOzcan\LaravelTelegram\Webhook`: `Update` (with `kind()`, `chatId()`, `raw`, `fromArray()`, `fromJson()`), `UpdateKind`, `IncomingMessage`, `User`, `Chat`, `MessageEntity`, `PhotoSize`, `Document`, `CallbackQuery`, `ChatMemberUpdated`, `ChatMember`.
+- `TelegramWebhookException` for webhook validation errors.
+- `php artisan telegram:webhook {set|delete|info}` with `--url`, `--allowed`, `--max-connections` and `--drop-pending`.
+- `fixtures/webhook-updates.json`, shared with the Rust crate `laravel-telegram`: update kind and chat id for every supported update type.
+
 ## [1.0.5] - 2026-12-02
 
 ### Added
