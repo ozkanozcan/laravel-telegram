@@ -26,12 +26,25 @@ class TelegramChannel
         /** @var TelegramMessage $message */
         $message = $notification->toTelegram($notifiable);
 
-        // Resolve chat_id: message override → routeNotificationForTelegram() → config default
-        $chatId = $message->getChatId()
-            ?? $notifiable->routeNotificationFor('telegram', $notification)
-            ?? config('telegram.chat_id');
+        // Resolve chat_id: message override → routeNotificationForTelegram() → config default.
+        // Empty values count as "not set" so that, for example, an empty route falls back to the config default.
+        $chatId = null;
 
-        if (empty($chatId)) {
+        foreach ([
+            fn () => $message->getChatId(),
+            fn () => $notifiable->routeNotificationFor('telegram', $notification),
+            fn () => config('telegram.chat_id'),
+        ] as $candidate) {
+            $value = $candidate();
+
+            if (! empty($value)) {
+                $chatId = $value;
+
+                break;
+            }
+        }
+
+        if ($chatId === null) {
             throw TelegramChannelException::missingChatId();
         }
 

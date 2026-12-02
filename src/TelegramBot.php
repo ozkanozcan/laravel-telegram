@@ -157,11 +157,11 @@ class TelegramBot
      *
      * @param  string  $method  Telegram API method name (e.g. "sendMessage")
      * @param  array<string, mixed>  $params
-     * @return array<string, mixed>
+     * @return mixed  The "result" field: an array for most methods, but a bare `true` for methods such as deleteMessage
      *
      * @throws TelegramApiException
      */
-    public function request(string $method, array $params): array
+    public function request(string $method, array $params): mixed
     {
         $this->ensureToken();
 
@@ -193,8 +193,11 @@ class TelegramBot
 
             // Retry on rate limit (HTTP 429) unless we've exhausted attempts
             if ($errorCode === 429 && $attempt < $this->retryTimes) {
-                $retryAfter = (int) ($body['parameters']['retry_after'] ?? ($this->retrySleepMs / 1000));
-                usleep($retryAfter * 1_000_000);
+                // Telegram's retry_after is in seconds; the configured fallback is in milliseconds.
+                $waitMs = isset($body['parameters']['retry_after'])
+                    ? (int) $body['parameters']['retry_after'] * 1000
+                    : $this->retrySleepMs;
+                usleep($waitMs * 1000);
 
                 continue;
             }

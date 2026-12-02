@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] - 2026-12-02
+
+### Added
+- `fixtures/telegram.json`, shared with the Rust crate `laravel-telegram`: request URLs, message payloads, media payloads, missing-token errors, error and retry behavior, chat id resolution and message serialization, run by `tests/FixturesTest.php`.
+
+### Fixed
+- `TelegramBot::request()` threw a `TypeError` for methods whose result is not an array (for example `deleteMessage` answers `true`). It now returns `mixed`.
+- The rate limit fallback wait (`retry.sleep_ms`) was truncated to whole seconds, so values below 1000 ms did not wait at all. It now waits the configured milliseconds; `retry_after` from Telegram is still honored in seconds.
+- An empty chat id from the message override or from `routeNotificationForTelegram()` now falls back to the next source (route, then `TELEGRAM_CHAT_ID`) instead of throwing `missingChatId`.
+
 ## [1.0.4] - 2026-12-02
 
 ### Fixed
