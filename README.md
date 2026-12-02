@@ -488,6 +488,8 @@ composer install
 vendor/bin/phpunit
 ```
 
+The PHP and Rust versions share `fixtures/telegram.json`: request URLs, payloads, error and retry behavior, chat id resolution and message serialization are checked against the same file in both packages (`tests/FixturesTest.php` here).
+
 In your own application tests, you can mock `TelegramBot` to avoid real API calls:
 
 ```php
