@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.5] - 2026-12-02
 
 ### Added
 - `fixtures/telegram.json`, shared with the Rust crate `laravel-telegram`: request URLs, message payloads, media payloads, missing-token errors, error and retry behavior, chat id resolution and message serialization, run by `tests/FixturesTest.php`.
