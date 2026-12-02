@@ -9,6 +9,8 @@
 A clean, zero-dependency Telegram Bot notification channel for **Laravel 11, 12, and 13**.  
 Send messages, photos, and documents directly from your Laravel application via the [Telegram Bot API](https://core.telegram.org/bots/api).
 
+> A community package, not an official Laravel package.
+
 ---
 
 ## Table of Contents
@@ -434,7 +436,7 @@ After publishing the config (`php artisan vendor:publish --tag=telegram-config`)
 | `parse_mode` | `HTML` | `HTML`, `Markdown`, or `MarkdownV2` |
 | `disable_web_page_preview` | `false` | Disable link previews |
 | `disable_notification` | `false` | Silent notifications |
-| `api_url` | Telegram API | Override for proxies |
+| `api_url` | `https://api.telegram.org` | Bot API server root (`TELEGRAM_API_URL`). `/bot<TOKEN>/<method>` is appended automatically; a trailing `/` or `/bot` is accepted |
 | `timeout` | `30` | HTTP read timeout (seconds) |
 | `connect_timeout` | `10` | HTTP connect timeout (seconds) |
 | `retry.times` | `3` | Retry count on HTTP 429 |
