@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A clean, zero-dependency Telegram Bot notification channel for **Laravel 11, 12, and 13**.  
-Send messages, photos, and documents directly from your Laravel application via the [Telegram Bot API](https://core.telegram.org/bots/api).
+Send messages, photos, and documents directly from your Laravel application via the [Telegram Bot API](https://core.telegram.org/bots/api), and receive updates through a verified [webhook](#webhooks).
 
 > A community package, not an official Laravel package.
 
@@ -27,6 +27,7 @@ Send messages, photos, and documents directly from your Laravel application via 
 - [Inline Keyboard Buttons](#inline-keyboard-buttons)
 - [Message Formatting](#message-formatting)
 - [Artisan Command](#artisan-command)
+- [Webhooks](#webhooks)
 - [Language Files](#language-files)
 - [Configuration Reference](#configuration-reference)
 - [Error Handling](#error-handling)
@@ -154,6 +155,8 @@ Add these variables to your `.env` file:
 TELEGRAM_BOT_TOKEN=1234567890:AAFxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 TELEGRAM_CHAT_ID=123456789
 TELEGRAM_PARSE_MODE=HTML
+# Only needed to receive updates, see "Webhooks"
+TELEGRAM_WEBHOOK_SECRET=
 ```
 
 **Verify your setup** with the built-in Artisan command:
@@ -300,6 +303,15 @@ Telegram::request('sendMessage', [
 // Check bot info
 $me = Telegram::getMe();
 echo $me['username']; // yourbot
+
+// Webhooks (see "Webhooks")
+Telegram::setWebhook('https://example.com/api/telegram/webhook'); // uses TELEGRAM_WEBHOOK_SECRET
+Telegram::setWebhook('https://example.com/hook', 'my_secret', ['message', 'callback_query'], 40, true);
+$info = Telegram::getWebhookInfo();   // array: url, pending_update_count, last_error_message, ...
+Telegram::deleteWebhook(dropPendingUpdates: true);
+
+// Answer an inline button press (stops the spinner on the button)
+Telegram::answerCallbackQuery($callbackQueryId, 'Done', showAlert: false);
 ```
 
 ---
@@ -394,6 +406,168 @@ php artisan telegram:test --chat_id=123456789
 php artisan telegram:test --message="Hello from artisan!"
 ```
 
+Manage the webhook (see [Webhooks](#webhooks)):
+
+```bash
+php artisan telegram:webhook set --url=https://example.com/api/telegram/webhook
+php artisan telegram:webhook set --allowed=message --allowed=callback_query --max-connections=20
+php artisan telegram:webhook info
+php artisan telegram:webhook delete --drop-pending
+```
+
+---
+
+## Webhooks
+
+Receive messages, button presses and other updates from Telegram by webhook. Telegram posts each update to your URL, the package verifies it, turns it into typed objects and dispatches a Laravel event.
+
+Telegram only posts to **HTTPS** URLs on ports **443, 80, 88 or 8443**.
+
+### 1. Generate a secret
+
+The secret token is sent back by Telegram in the `X-Telegram-Bot-Api-Secret-Token` header of every update. It is **required**: without it the endpoint answers every request with `500` and never accepts an update.
+
+```bash
+openssl rand -hex 32
+```
+
+```env
+TELEGRAM_WEBHOOK_SECRET=<the generated value>
+```
+
+It must be 1 to 256 characters of `A-Z a-z 0-9 _ -`.
+
+### 2. Register the route
+
+The package never registers a route on its own. Add one where you want it, for example in `routes/api.php`, where the path becomes `/api/telegram/webhook`:
+
+```php
+use Illuminate\Support\Facades\Route;
+
+Route::telegramWebhook();                  // POST telegram/webhook, named telegram.webhook
+Route::telegramWebhook('bots/ops/hook');   // custom URI
+```
+
+The macro returns the route, so you can chain more (`->middleware('throttle:120,1')`). The route is already excluded from CSRF protection, so it also works in `routes/web.php`.
+
+### 3. Register the URL with Telegram
+
+```bash
+php artisan telegram:webhook set                       # uses the telegram.webhook route
+php artisan telegram:webhook set --url=https://example.com/api/telegram/webhook
+php artisan telegram:webhook set --allowed=message --allowed=callback_query --max-connections=20 --drop-pending
+php artisan telegram:webhook info
+php artisan telegram:webhook delete
+```
+
+or from code:
+
+```php
+use OzkanOzcan\LaravelTelegram\TelegramFacade as Telegram;
+
+Telegram::setWebhook(route('telegram.webhook'));   // secret from TELEGRAM_WEBHOOK_SECRET
+```
+
+`set` refuses to run when no secret is configured, and never prints it.
+
+### 4. Handle updates
+
+Every valid update dispatches `OzkanOzcan\LaravelTelegram\Events\TelegramUpdateReceived` with an `Update` in `$event->update`. Register a listener (Laravel discovers listeners in `app/Listeners` automatically):
+
+```php
+namespace App\Listeners;
+
+use OzkanOzcan\LaravelTelegram\Events\TelegramUpdateReceived;
+use OzkanOzcan\LaravelTelegram\TelegramFacade as Telegram;
+use OzkanOzcan\LaravelTelegram\Webhook\UpdateKind;
+
+class HandleTelegramUpdate
+{
+    public function handle(TelegramUpdateReceived $event): void
+    {
+        $update = $event->update;
+
+        match ($update->kind()) {
+            UpdateKind::Message => Telegram::sendMessage(
+                $update->chatId(),
+                'You said: ' . ($update->message->text ?? '(no text)')
+            ),
+            UpdateKind::CallbackQuery => $this->handleCallback($update),
+            default => null,
+        };
+    }
+
+    private function handleCallback($update): void
+    {
+        $query = $update->callbackQuery;
+
+        Telegram::answerCallbackQuery($query->id, 'Got it: ' . $query->data);
+
+        if ($update->chatId() !== null) {
+            Telegram::sendMessage($update->chatId(), 'Button pressed: ' . $query->data);
+        }
+    }
+}
+```
+
+### Update objects
+
+All classes are in `OzkanOzcan\LaravelTelegram\Webhook`, readonly, with camelCase public properties. Fields Telegram does not send are `null` (or an empty array for lists).
+
+| Class | Contents |
+|---|---|
+| `Update` | `updateId`, `message`, `editedMessage`, `channelPost`, `editedChannelPost`, `callbackQuery`, `myChatMember`, `raw` (the full decoded update, for fields not modeled here); `kind()`, `chatId()` |
+| `UpdateKind` | Enum: `Message`, `EditedMessage`, `ChannelPost`, `EditedChannelPost`, `CallbackQuery`, `MyChatMember`, `Unknown` |
+| `IncomingMessage` | `messageId`, `from`, `chat`, `date`, `text`, `caption`, `entities`, `photo`, `document`, `replyToMessage` |
+| `User` | `id`, `isBot`, `firstName`, `lastName`, `username`, `languageCode` |
+| `Chat` | `id`, `type`, `title`, `username`, `firstName`, `lastName` |
+| `MessageEntity` | `type`, `offset`, `length`, `url` |
+| `PhotoSize` | `fileId`, `fileUniqueId`, `width`, `height`, `fileSize` |
+| `Document` | `fileId`, `fileUniqueId`, `fileName`, `mimeType`, `fileSize` |
+| `CallbackQuery` | `id`, `from`, `message`, `data` |
+| `ChatMemberUpdated` | `chat`, `from`, `date`, `oldChatMember`, `newChatMember` |
+| `ChatMember` | `status`, `user` |
+
+- `$update->kind()` returns the `UpdateKind` of the field that is set, `UpdateKind::Unknown` for update types that are not modeled (read them from `$update->raw`).
+- `$update->chatId()` returns the chat id, or `null` when there is none (an unknown kind, or a callback from an inline message). Chat ids of groups and channels are negative and can exceed 32 bits.
+
+### Response codes
+
+| Code | When |
+|---|---|
+| `200` | The update was valid and the event was dispatched |
+| `401` | The secret token header is missing or wrong |
+| `500` | `TELEGRAM_WEBHOOK_SECRET` is not configured: requests are never accepted without a secret |
+| `413` | The body is larger than 1 MiB |
+| `400` | The body is not a valid update (bad JSON, or no `update_id`) |
+| `500` | A listener threw an exception |
+
+Only `POST` is routed; other methods get `405`.
+
+A listener exception is not caught, so Telegram gets a `500` and **redelivers** the update. Make listeners idempotent (`$update->updateId` is unique per update) or push the work onto a queue and return quickly.
+
+### Custom controller
+
+The pieces work on their own if you prefer your own endpoint:
+
+```php
+use OzkanOzcan\LaravelTelegram\Http\Middleware\VerifyTelegramWebhook;
+use OzkanOzcan\LaravelTelegram\Webhook\Update;
+use OzkanOzcan\LaravelTelegram\Webhook\WebhookVerifier;
+
+// 1. The middleware: 401 for a wrong header, 500 when no secret is configured
+Route::post('/my/hook', MyController::class)->middleware(VerifyTelegramWebhook::class);
+
+// 2. Or verify by hand (throws TelegramWebhookException, never skips on an empty secret)
+WebhookVerifier::verify(
+    $request->header(WebhookVerifier::SECRET_TOKEN_HEADER),
+    config('telegram.webhook.secret')
+);
+
+// 3. Parse the body (throws TelegramWebhookException for invalid input)
+$update = Update::fromJson($request->getContent());
+```
+
 ---
 
 ## Language Files
@@ -443,6 +617,7 @@ After publishing the config (`php artisan vendor:publish --tag=telegram-config`)
 | `retry.sleep_ms` | `1000` | Delay between retries (ms) |
 | `proxy` | `null` | HTTP proxy URL |
 | `logging` | `false` | Log every sent message |
+| `webhook.secret` | `''` | Webhook secret token (`TELEGRAM_WEBHOOK_SECRET`): given to `setWebhook` and checked on every incoming update; 1 to 256 characters of `A-Z a-z 0-9 _ -`. Required to serve the webhook |
 
 ---
 

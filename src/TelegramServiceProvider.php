@@ -2,7 +2,11 @@
 
 namespace OzkanOzcan\LaravelTelegram;
 
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use OzkanOzcan\LaravelTelegram\Http\Controllers\TelegramWebhookController;
+use OzkanOzcan\LaravelTelegram\Http\Middleware\VerifyTelegramWebhook;
 
 class TelegramServiceProvider extends ServiceProvider
 {
@@ -43,10 +47,28 @@ class TelegramServiceProvider extends ServiceProvider
             'telegram'
         );
 
+        // Route::telegramWebhook() macro. Only a macro is registered here; the
+        // package never registers a route itself, the application opts in.
+        if ($this->app->bound('router') && ! Router::hasMacro('telegramWebhook')) {
+            Router::macro('telegramWebhook', function (string $uri = 'telegram/webhook'): Route {
+                /** @var Router $this */
+                return $this->post($uri, TelegramWebhookController::class)
+                    ->middleware(VerifyTelegramWebhook::class)
+                    ->withoutMiddleware([
+                        // Class names differ across Laravel versions; unknown names are harmless
+                        'Illuminate\Foundation\Http\Middleware\PreventRequestForgery',
+                        'Illuminate\Foundation\Http\Middleware\ValidateCsrfToken',
+                        'Illuminate\Foundation\Http\Middleware\VerifyCsrfToken',
+                    ])
+                    ->name('telegram.webhook');
+            });
+        }
+
         // Register Artisan command
         if ($this->app->runningInConsole()) {
             $this->commands([
                 TelegramTestCommand::class,
+                TelegramWebhookCommand::class,
             ]);
         }
     }
